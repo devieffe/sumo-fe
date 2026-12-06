@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 interface SummaryResponse {
   summary: string;
@@ -13,11 +13,6 @@ export default function PersonSummary() {
   const [summary, setSummary] = useState('');
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-
-  React.useEffect(() => {
-    setHydrated(true);
-  }, []);
 
   const handleSearch = useCallback(async () => {
     if (!topic.trim()) return;
@@ -47,8 +42,6 @@ export default function PersonSummary() {
       setLoading(false);
     }
   }, [topic]);
-
-  if (!hydrated) return null;
 
   return (
     <div className="summ">

@@ -6,7 +6,7 @@
 
 ## Person subject summary React/Next.js component  
 
-An AI-powered web application built with **Next.js 15**, **OpenAI**, and **SerpAPI** that generates concise 200-word biographies of real people based on live search results — with built-in IP-based rate limiting.
+An AI-powered web application built with **Next.js 16**, **OpenAI**, and **SerpAPI** that generates concise 200-word biographies of real people based on live search results — with built-in IP-based rate limiting.
 
 ## Features
 
@@ -27,7 +27,7 @@ An AI-powered web application built with **Next.js 15**, **OpenAI**, and **SerpA
 
 | Technology    | Purpose                               |
 |---------------|----------------------------------------|
-| **Next.js 15**| Full-stack React framework             |
+| **Next.js 16**| Full-stack React framework             |
 | **OpenAI API**| Generates summaries from scraped links |
 | **SerpAPI**   | Fetches top web results for a query    |
 | **TypeScript**| Type safety across app and backend     |
