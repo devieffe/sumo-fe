@@ -14,78 +14,45 @@ export default function OpengraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '72px',
-          backgroundColor: '#05070a',
-          backgroundImage:
-            'linear-gradient(135deg, #0c141c 0%, #05070a 58%, #08140b 100%)',
-          color: '#e6edf3',
+          padding: '80px',
+          backgroundColor: '#f9f9f9',
+          color: '#000000',
           fontFamily: 'sans-serif',
         }}
       >
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
-            gap: '18px',
-            fontSize: '23px',
-            letterSpacing: '4px',
-            color: '#8593a1',
+            fontSize: '22px',
+            letterSpacing: '6px',
+            color: '#666666',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '52px',
-              height: '52px',
-              border: '1px solid rgba(182,255,92,0.45)',
-              backgroundColor: 'rgba(182,255,92,0.08)',
-              color: '#b6ff5c',
-              fontSize: '26px',
-            }}
-          >
-            Σ
-          </div>
-          <span style={{ color: '#e6edf3', fontWeight: 600 }}>SUMO</span>
-          <span style={{ color: '#3a4652' }}>/</span>
-          <span>NAME INTELLIGENCE</span>
+          NAME INTELLIGENCE
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div
-            style={{
-              fontSize: '88px',
-              fontWeight: 700,
-              letterSpacing: '-3px',
-              lineHeight: 1,
-            }}
-          >
-            Resolve a name.
-          </div>
-          <div
-            style={{
-              fontSize: '88px',
-              fontWeight: 700,
-              letterSpacing: '-3px',
-              lineHeight: 1.15,
-              color: '#b6ff5c',
-            }}
-          >
-            Get the story.
-          </div>
+        <div
+          style={{
+            display: 'flex',
+            fontSize: '168px',
+            fontWeight: 700,
+            letterSpacing: '-8px',
+            lineHeight: 1,
+          }}
+        >
+          SUMO
         </div>
 
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            fontSize: '19px',
-            letterSpacing: '3px',
-            color: '#5a6874',
+            fontSize: '22px',
+            letterSpacing: '2px',
+            color: '#666666',
           }}
         >
-          <span>AI-SUMMARIZED PROFILES FROM PUBLIC SOURCES</span>
+          <span>SUMMARIES FROM PUBLIC SOURCES</span>
           <span>SUMO-NAME.VERCEL.APP</span>
         </div>
       </div>
