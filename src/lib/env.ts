@@ -3,6 +3,7 @@ import { z } from 'zod';
 const envSchema = z.object({
   SERPAPI_API_KEY: z.string().min(1, 'SERPAPI_API_KEY is required'),
   OPENAI_API_KEY: z.string().min(1, 'OPENAI_API_KEY is required'),
+  OPENAI_MODEL: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

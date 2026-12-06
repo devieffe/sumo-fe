@@ -7,8 +7,15 @@ export interface SearchProvider {
   search(query: string): Promise<SearchOutcome>;
 }
 
+export interface SummaryStream {
+  textStream: AsyncIterable<string>;
+}
+
 export interface SummaryProvider {
-  summarize(input: { query: string; links: string[] }): Promise<string>;
+  stream(input: {
+    query: string;
+    links: string[];
+  }): SummaryStream | Promise<SummaryStream>;
 }
 
 export interface SummaryResult {
