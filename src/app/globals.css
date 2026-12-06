@@ -1,38 +1,56 @@
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+@import "tailwindcss";
 
 :root {
   --color-bg: #f9f9f9;
   --color-fg: #000000;
-  --color-fg2: rgba(0, 0, 0, 0.05);
 }
 
+/* rest of your CSS */
+
+
+/* ----------------- Root variables (Light by default) ----------------- */
+:root {
+  --color-bg: #f9f9f9;
+  --color-fg: #000000;
+  --color-fg2: rgba(255,255,255,0.05);
+
+  --font-sans: 'Montserrat', sans-serif;
+}
+
+/* ----------------- Dark mode (system preference) ----------------- */
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #252525;
-    --color-fg: #eeeeee;
-    --color-fg2: rgba(255, 255, 255, 0.06);
+    --color-fg: #eee;
   }
 }
 
-* {
-  box-sizing: border-box;
+
+
+*:focus {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
+
+/* ----------------- Body styling ----------------- */
 body {
-  margin: 0;
   background-color: var(--color-bg);
   color: var(--color-fg);
-  font-family: var(--font-montserrat), 'Montserrat', sans-serif;
+  font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  letter-spacing: -.0005em;
   font-size: 1.15em;
-  letter-spacing: -0.0005em;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
 }
 
-:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+/* ----------------- Example utility classes for Tailwind usage ----------------- */
+.bg-primary {
+  background-color: var(--color-bg);
+}
+
+.text-primary {
+  color: var(--color-fg);
 }
 
 .summ {
@@ -40,85 +58,56 @@ body {
   min-width: 280px;
   margin: 0 auto;
   padding: 20px;
-}
 
-.search-form {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 40px;
-}
+  .search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 40px;
 
-.search-form input[type='text'] {
-  display: block;
-  width: 100%;
-  padding: 0.25em 0;
-  border: 0;
-  border-bottom: 2px solid var(--color-fg);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 400;
-}
-
-.search-form input[type='text']::placeholder {
-  color: color-mix(in srgb, var(--color-fg) 45%, transparent);
-}
-
-.search-form button {
-  width: 100%;
-  max-width: 150px;
-  padding: 0.5em 0.1em;
-  border: 0;
-  border-radius: 30px;
-  background: linear-gradient(
-    to right,
-    #e5a595 1%,
-    #f9eeb3 21%,
-    #ffffff 50%,
-    #b5e0a8 80%,
-    #95b2ed 100%,
-    #95b2ed 102%
-  );
-  color: var(--color-bg);
-  font: inherit;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-}
-
-.search-form button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.info-container figure {
-  float: left;
-  width: 40%;
-  min-width: 100px;
-  max-width: 240px;
-  margin-right: 20px;
-  margin-bottom: 10px;
-}
-
-.info-container figure img {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--color-fg);
-  border-radius: 20px;
-  background-color: var(--color-fg2);
-}
-
-.info-container .whitespace-pre-wrap {
-  font-size: 0.85em;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+  input[type="text"] {
+    border: 0;
+    border-bottom: 2px solid var(--color-fg);
+    display: block;
+    width: 100%;
+    font-weight: 400;
   }
+
+  button {
+    border: 0;
+    background-color: var(--color-fg);
+    color: var(--color-bg);
+    border-radius: 30px;
+    padding: .5em .1em;
+    width: 100%;
+    max-width: 150px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: -.01em;
+    background: linear-gradient(to right,  #e5a595 1%,#f9eeb3 21%,#ffffff 50%,#b5e0a8 80%,#95b2ed 100%,#95b2ed 102%); 
+  }
+}
+
+.info-container {
+  figure {
+    float: left;
+    min-width: 100px;
+    width: 40%;
+    max-width: 240px;
+    margin-right: 20px;
+    margin-bottom: 10px;
+
+    img {
+      width: 100%;
+      border-radius: 20px;
+      border: 1px solid var(--color-fg);
+      background-color: var(--color-fg2);
+    }
+  }
+
+  .whitespace-pre-wrap {
+      font-size: .85em;
+  }
+}
+
+
 }

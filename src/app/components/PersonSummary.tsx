@@ -1,10 +1,10 @@
 'use client';
 
-import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import React, { useState, useCallback } from 'react';
 
-interface ErrorResponse {
+interface SummaryResponse {
+  summary: string;
+  photoUrl?: string | null;
   error?: string;
 }
 
@@ -12,112 +12,68 @@ export default function PersonSummary() {
   const [topic, setTopic] = useState('');
   const [summary, setSummary] = useState('');
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [photoBroken, setPhotoBroken] = useState(false);
   const [loading, setLoading] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
-  useEffect(() => {
-    return () => abortRef.current?.abort();
+  React.useEffect(() => {
+    setHydrated(true);
   }, []);
 
-  const handleSearch = useCallback(async (raw: string) => {
-    const query = raw.trim();
-    if (!query) return;
-
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
+  const handleSearch = useCallback(async () => {
+    if (!topic.trim()) return;
 
     setLoading(true);
     setSummary('');
     setPhotoUrl(null);
-    setPhotoBroken(false);
 
     try {
       const res = await fetch('/api/summarize-person', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: query }),
-        signal: controller.signal,
+        body: JSON.stringify({ topic: topic.trim() }),
       });
 
-      if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as ErrorResponse | null;
-        setSummary(`Error: ${data?.error ?? 'Something went wrong.'}`);
-        return;
+      const data: SummaryResponse = await res.json();
+
+      if (data.error) {
+        setSummary(`Error: ${data.error}`);
+      } else {
+        setSummary(data.summary || 'No summary returned.');
+        setPhotoUrl(data.photoUrl ?? null);
       }
-
-      const photo = res.headers.get('x-sumo-photo');
-      setPhotoUrl(photo ? decodeURIComponent(photo) : null);
-
-      if (!res.body) {
-        setSummary('Error: empty response.');
-        return;
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let text = '';
-
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (controller.signal.aborted) return;
-
-        text += decoder.decode(value, { stream: true });
-        setSummary(text);
-      }
-
-      text += decoder.decode();
-      setSummary(text);
-    } catch (err) {
-      if (controller.signal.aborted) return;
-      if (err instanceof DOMException && err.name === 'AbortError') return;
+    } catch {
       setSummary('Error contacting backend.');
     } finally {
-      if (abortRef.current === controller) setLoading(false);
+      setLoading(false);
     }
-  }, []);
+  }, [topic]);
 
-  const handleSubmit = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      void handleSearch(topic);
-    },
-    [handleSearch, topic],
-  );
+  if (!hydrated) return null;
 
   return (
     <div className="summ">
-      <form className="search-form" onSubmit={handleSubmit}>
+      <div className="search-form">
         <input
           type="text"
           value={topic}
-          onChange={(event) => setTopic(event.target.value)}
+          onChange={(e) => setTopic(e.target.value)}
           placeholder="Enter a name (e.g., Ada Lovelace)"
-          aria-label="Person name"
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={60}
-          disabled={loading}
+          onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+          maxLength={35}
         />
-        <button type="submit" disabled={loading || !topic.trim()}>
+        <button
+          onClick={handleSearch}
+          disabled={loading || !topic.trim()}
+        >
           {loading ? 'Searching...' : 'Search'}
         </button>
-      </form>
+      </div>
 
       {summary && (
-        <div className="info-container" aria-live="polite">
-          {photoUrl && !photoBroken && (
+        <div className="info-container">
+          {photoUrl && (
             <figure>
-              <Image
-                src={photoUrl}
-                alt="Photo"
-                width={640}
-                height={800}
-                unoptimized
-                onError={() => setPhotoBroken(true)}
-              />
+              <img src={photoUrl} alt="Photo" />
             </figure>
           )}
           <div className="whitespace-pre-wrap">{summary}</div>
