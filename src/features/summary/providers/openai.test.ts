@@ -1,59 +1,84 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_MODEL, createOpenAIProvider } from './openai';
+import {
+  DEFAULT_MODEL,
+  buildPrompt,
+  createOpenAIProvider,
+  type GenerateStream,
+} from './openai';
 
 afterEach(() => {
-  vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  delete process.env.OPENAI_MODEL;
 });
 
-function completionResponse(content: string): Response {
-  return new Response(
-    JSON.stringify({ choices: [{ message: { content } }] }),
-    { status: 200, headers: { 'Content-Type': 'application/json' } },
-  );
-}
+describe('buildPrompt', () => {
+  it('includes every link and asks for English', () => {
+    const prompt = buildPrompt([
+      'https://example.com/a',
+      'https://example.com/b',
+    ]);
+
+    expect(prompt).toContain('https://example.com/a');
+    expect(prompt).toContain('https://example.com/b');
+    expect(prompt.toLowerCase()).toContain('english');
+    expect(prompt).toContain('150-200 words');
+  });
+});
 
 describe('createOpenAIProvider', () => {
-  it('returns the generated summary', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(completionResponse('A summary.'));
-    vi.stubGlobal('fetch', fetchMock);
+  it('passes the model, system prompt and built prompt to the generator', async () => {
+    const generate = vi.fn<GenerateStream>(() => ({
+      textStream: (async function* () {
+        yield 'A summary.';
+      })(),
+    }));
 
-    const summary = await createOpenAIProvider('test-key').summarize({
+    const provider = createOpenAIProvider('test-key', 'test-model', generate);
+    const { textStream } = await provider.stream({
       query: 'Ada Lovelace',
       links: ['https://example.com/a'],
     });
 
-    expect(summary).toBe('A summary.');
-  });
+    let text = '';
+    for await (const chunk of textStream) text += chunk;
 
-  it('sends the expected model, prompt and auth header', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(completionResponse('A summary.'));
-    vi.stubGlobal('fetch', fetchMock);
-
-    await createOpenAIProvider('test-key').summarize({
-      query: 'Ada Lovelace',
-      links: ['https://example.com/a', 'https://example.com/b'],
+    expect(text).toBe('A summary.');
+    expect(generate).toHaveBeenCalledWith({
+      apiKey: 'test-key',
+      model: 'test-model',
+      system: expect.stringContaining('English'),
+      prompt: expect.stringContaining('https://example.com/a'),
     });
-
-    const [url, init] = fetchMock.mock.calls[0];
-    const body = JSON.parse(init.body);
-
-    expect(url).toBe('https://api.openai.com/v1/chat/completions');
-    expect(init.headers.Authorization).toBe('Bearer test-key');
-    expect(body.model).toBe(DEFAULT_MODEL);
-    expect(body.temperature).toBe(0.7);
-    expect(body.messages[1].content).toContain('https://example.com/a');
-    expect(body.messages[1].content).toContain('https://example.com/b');
   });
 
-  it('falls back to a default message when the content is empty', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(completionResponse('')));
+  it('uses OPENAI_MODEL when provided', async () => {
+    process.env.OPENAI_MODEL = 'custom-model';
+    const generate = vi.fn<GenerateStream>(() => ({
+      textStream: (async function* () {})(),
+    }));
 
-    const summary = await createOpenAIProvider('test-key').summarize({
+    await createOpenAIProvider('test-key', undefined, generate).stream({
       query: 'Ada Lovelace',
       links: ['https://example.com/a'],
     });
 
-    expect(summary).toBe('No summary available.');
+    expect(generate).toHaveBeenCalledWith(
+      expect.objectContaining({ model: 'custom-model' }),
+    );
+  });
+
+  it('falls back to the default model', async () => {
+    const generate = vi.fn<GenerateStream>(() => ({
+      textStream: (async function* () {})(),
+    }));
+
+    await createOpenAIProvider('test-key', undefined, generate).stream({
+      query: 'Ada Lovelace',
+      links: ['https://example.com/a'],
+    });
+
+    expect(generate).toHaveBeenCalledWith(
+      expect.objectContaining({ model: DEFAULT_MODEL }),
+    );
   });
 });

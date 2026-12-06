@@ -17,12 +17,14 @@ export function createMockSearchProvider(
   };
 }
 
-export function createMockSummaryProvider(
-  summary = 'Mock summary.',
-): SummaryProvider {
+export function createMockSummaryProvider(text = 'Mock summary.'): SummaryProvider {
   return {
-    async summarize(): Promise<string> {
-      return summary;
+    async stream() {
+      return {
+        textStream: (async function* () {
+          yield text;
+        })(),
+      };
     },
   };
 }

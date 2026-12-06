@@ -1,10 +1,8 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
-interface SummaryResponse {
-  summary: string;
-  photoUrl?: string | null;
+interface ErrorResponse {
   error?: string;
 }
 
@@ -15,7 +13,8 @@ export default function PersonSummary() {
   const [loading, setLoading] = useState(false);
 
   const handleSearch = useCallback(async () => {
-    if (!topic.trim()) return;
+    const query = topic.trim();
+    if (!query) return;
 
     setLoading(true);
     setSummary('');
@@ -25,17 +24,37 @@ export default function PersonSummary() {
       const res = await fetch('/api/summarize-person', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: topic.trim() }),
+        body: JSON.stringify({ topic: query }),
       });
 
-      const data: SummaryResponse = await res.json();
-
-      if (data.error) {
-        setSummary(`Error: ${data.error}`);
-      } else {
-        setSummary(data.summary || 'No summary returned.');
-        setPhotoUrl(data.photoUrl ?? null);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as ErrorResponse | null;
+        setSummary(`Error: ${data?.error ?? 'Something went wrong.'}`);
+        return;
       }
+
+      const photo = res.headers.get('x-sumo-photo');
+      setPhotoUrl(photo ? decodeURIComponent(photo) : null);
+
+      if (!res.body) {
+        setSummary('Error: empty response.');
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let text = '';
+
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        text += decoder.decode(value, { stream: true });
+        setSummary(text);
+      }
+
+      text += decoder.decode();
+      setSummary(text);
     } catch {
       setSummary('Error contacting backend.');
     } finally {
@@ -52,7 +71,7 @@ export default function PersonSummary() {
           onChange={(e) => setTopic(e.target.value)}
           placeholder="Enter a name (e.g., Ada Lovelace)"
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-          maxLength={35}
+          maxLength={60}
         />
         <button
           onClick={handleSearch}

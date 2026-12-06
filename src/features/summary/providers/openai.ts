@@ -1,49 +1,58 @@
-import type { SummaryProvider } from '../types';
+import { createOpenAI } from '@ai-sdk/openai';
+import { streamText } from 'ai';
+import type { SummaryProvider, SummaryStream } from '../types';
 
-interface OpenAIResponse {
-  choices?: { message?: { content?: string } }[];
+export const DEFAULT_MODEL = 'gpt-5-mini';
+
+const SYSTEM_PROMPT =
+  'Summarize a person or character from the links provided. Always answer in English.';
+
+export interface GenerateStreamOptions {
+  apiKey: string;
+  model: string;
+  system: string;
+  prompt: string;
 }
 
-export const DEFAULT_MODEL = 'gpt-3.5-turbo';
+export type GenerateStream = (
+  options: GenerateStreamOptions,
+) => SummaryStream;
 
-function buildPrompt(links: string[]): string {
+export function buildPrompt(links: string[]): string {
   return `
 Summarize the person or character described by the following links in 150-200 words.
 Skip mentioning social media profiles.
 Use only information from these sources. Do not include social media info.
+Write the summary in English.
 
 ${links.join('\n')}
 `;
 }
 
+const defaultGenerate: GenerateStream = ({ apiKey, model, system, prompt }) => {
+  const openai = createOpenAI({ apiKey });
+
+  return streamText({
+    model: openai(model),
+    system,
+    prompt,
+    maxOutputTokens: 800,
+  });
+};
+
 export function createOpenAIProvider(
   apiKey: string,
-  model: string = DEFAULT_MODEL,
+  model: string = process.env.OPENAI_MODEL || DEFAULT_MODEL,
+  generate: GenerateStream = defaultGenerate,
 ): SummaryProvider {
   return {
-    async summarize({ links }): Promise<string> {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            {
-              role: 'system',
-              content: 'Summarize a person or character from the links provided.',
-            },
-            { role: 'user', content: buildPrompt(links) },
-          ],
-          temperature: 0.7,
-        }),
+    stream({ links }) {
+      return generate({
+        apiKey,
+        model,
+        system: SYSTEM_PROMPT,
+        prompt: buildPrompt(links),
       });
-
-      const data = (await res.json()) as OpenAIResponse;
-
-      return data.choices?.[0]?.message?.content || 'No summary available.';
     },
   };
 }
