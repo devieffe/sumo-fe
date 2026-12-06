@@ -36,6 +36,31 @@ An AI-powered web application built with **Next.js 15**, **OpenAI**, and **SerpA
 
       
 
+## Development
+
+### Requirements
+
+- Node.js 22+
+- npm 10+
+
+### Setup
+
+```bash
+npm ci
+cp .env.example .env.local
+# fill in SERPAPI_API_KEY and OPENAI_API_KEY
+npm run dev
+```
+
+### Scripts
+
+| Script              | Purpose                        |
+| ------------------- | ------------------------------ |
+| `npm run dev`       | Start the dev server (Turbopack) |
+| `npm run build`     | Production build               |
+| `npm run lint`      | ESLint                         |
+| `npm run typecheck` | TypeScript, no emit            |
+
 ## Live demo
 
 [sumo-name.vercel.app](https://sumo-name.vercel.app)
